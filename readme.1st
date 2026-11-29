@@ -1,4 +1,8 @@
  Readme.1st
 ------------
 
-ESP32-C3 basiertes Softwarepaket zur Anzeige der von den ESU Zentralen ECoS bzw. CabControl über WLAN gelieferten RailCom Daten auf einem kleinen OLED Display mit 128*32 Bildpunkten.
+ESP32-C3 basiertes Softwarepaket zur Anzeige der von den ESU Zentralen ECoS bzw. CabControl über WLAN gelieferten DCC RailCom Daten auf einem kleinen OLED Display. 
+
+Es basiert auf einem ESP32-C3 super mini und einem SSD1306 OLED Display mit 128*32 Bildpunkten.
+
+Dieser RailCom Monitor ist insbesondere für Teppichbahner geeignet, da lediglich eine WLAN Verbindung zu einer ESU Zentrale benötigt wird.
