@@ -2,7 +2,7 @@
 // Projekt            ECoS / CabControl RailCom Monitor
 // Datei              serialcmd.h
 // Erste Bearbeitung  09.11.2026
-// Letzte Veränderung 29.11.2026
+// Letzte Veränderung 06.12.2026
 // Programmierer      rh
 // Status             fertig && operational 
 //
@@ -120,6 +120,53 @@ void erzwingeWLANZugangsdaten ()
   }
 } // **** Ende von void erzwingeWLANZugangsdaten () ****************
 
+void erfasseICUIP()
+{
+  int ch = -1;
+
+  if (befehlAusfuehren == 0)
+  {
+    //
+    // seriellen Eingangspuffer leeren und Eingabe des Passwortes
+    //
+    while (Serial.available())
+    {
+      Serial.read ();
+    }
+    strECoSIP = "";
+    befehlAusfuehren = 1;
+    Serial.println ();
+    Serial.println ("---------------------------------------------");
+    Serial.println ("IP Adresse der ESU ECoS / CabControl eingeben!");
+    Serial.print   ("ESU ICU IP : ");
+  }
+  //
+  // ESU ICU IP Adresse erfassen
+  //
+  while ((ch != '\r') && (befehlAusfuehren == 1))
+  {
+    if (Serial.peek ())
+    {
+      ch = Serial.read();
+    }
+    else
+    {
+      ch = -1;
+    }
+    if (ch == '\r')
+    {
+      Serial.println ();
+      befehlAusfuehren = 2;
+    }
+    else if (ch != -1)
+    {
+      Serial.print ((char) ch);
+      strECoSIP += char (ch);
+    }
+  }
+  befehlAusfuehren = 0;
+} // **** Ende von void erfasseICUIP () ****************
+
 
 // **************************************************************************************
 // Funktion zum Erfassen und Ausführen von Befehlen des ESP32 über die serielle Schnittstelle (USB).
@@ -174,15 +221,16 @@ void behandleSerielleBefehle ()
       Serial.println ("    PORTID <Wert>");
       Serial.println ("        zu überwachender Port (0..3) des ESU RailCom Detektor Moduls.");
       Serial.println ("    CLS");
-      Serial.println ("        löscht den Inhalt des Terminalfensters. Dies funktioniert nicht bei");
-      Serial.println ("        allen Arduino IDEs, aber z.B. bei PuTTY");
+      Serial.println ("        löscht den Inhalt des Terminalfensters, sofern unterstützt.");
       Serial.println ("    ICUDATENANZEIGE <Wert>");
       Serial.println ("        Ausgabesteuerung (0..1) zur Ausgabe der von ECoS / CabControl empfangenen");
-      Serial.println ("        Datenpakete im seriellen Terminal aus.");
+      Serial.println ("        Datenpakete im seriellen Terminal");
+      Serial.println ("    ICUIPADRESSE <IP Adresse>");
+      Serial.println ("        ändert die IP Adresse der ECoS / CabControl.");
       Serial.println ("    INFO");
       Serial.println ("        zeigt Informationen zum ESU ECoS / CabControl RailCom Monitor an.");
       Serial.println ("    KONTRAST <Wert>");
-      Serial.println ("        stellt die Helligkeit (0..255) des OLED Displays ein.");
+      Serial.println ("        stellt die Helligkeit (1..255) des OLED Displays ein.");
       Serial.println ("    MENU");
       Serial.println ("        zeigt diese Befehlsübersicht an.");
       Serial.println ("    NEUSTART");
@@ -191,14 +239,14 @@ void behandleSerielleBefehle ()
       Serial.println ("        ändert den Wert der Anzeigeperiode des OLEDs in den globalen und detektor-");
       Serial.println ("        bezogenen Betriebsmodi in Millisekunden.");
       Serial.println ("    PARAMETER");
-      Serial.println ("        Anzeige aller veränderlichen Parameter in Listenform.");
+      Serial.println ("        Anzeige aller änderbaren Parameter in Listenform.");
       Serial.println ("    REFRESHZYKLUS <Wert>");
       Serial.println ("        ändert das Aktualisierungsintervall für die Web Datenanzeige in Millisekunden.");
       Serial.println ("    SPEICHERN");
-      Serial.println ("        Speicherung der Parameter im nichtflüchtigen NVRAM.");
+      Serial.println ("        Speicherung der änderbaren Parameter im nichtflüchtigen NVRAM.");
       Serial.println ("        ACHTUNG: WLAN Zugangsdaten werden unverschlüsselt im NVRAM abgelegt!");
       Serial.println ("    VORGABEWERTE");
-      Serial.println ("        Alle Parameter werden auf Vorgabewerte zurückgesetzt.");
+      Serial.println ("        Alle änderbaren Parameter werden auf Vorgabewerte zurückgesetzt.");
       Serial.println ();
     }
     else if (strBefehl == "SSID")
@@ -213,19 +261,20 @@ void behandleSerielleBefehle ()
       strPasswort = strBefehlsZeile.substring (strBefehlsZeile.indexOf (" "));
       strPasswort.trim();
       Serial.println ();
-      Serial.println ("Passwort erfolgreich geändert.");
+      Serial.println ("PASSWORT erfolgreich geändert.");
     }
     else if (strBefehl == "HOSTNAME")
     {
       strHostName = strBefehlsZeile.substring (strBefehlsZeile.indexOf (" "));
       strHostName.trim();
       Serial.println ();
-      Serial.println ("Hostname erfolgreich geändert.");
+      Serial.println ("HOSTNAME erfolgreich geändert.");
     }
     else if (strBefehl == "BETRIEBSMODUS")
     {
       uint8_t numModus = 0;
       numModus = strBefehlsZeile.substring (strBefehlsZeile.indexOf (" ") + 1).toInt();
+      Serial.println ();
       if ((numModus>=1) && (numModus <= 3))
       {
         numBetriebsModus = numModus;
@@ -240,10 +289,18 @@ void behandleSerielleBefehle ()
     {
       Serial.print ("\033c");
     }
+    else if (strBefehl == "ICUIPADRESSE")
+    {
+      strECoSIP = strBefehlsZeile.substring (strBefehlsZeile.indexOf (" "));
+      strECoSIP.trim();
+      Serial.println ();
+      Serial.println ("ICUIPADRESSE erfolgreich geändert.");
+    }
     else if (strBefehl == "ICUDATENANZEIGE")
     {
       uint8_t numModus = 0;
       numModus = strBefehlsZeile.substring (strBefehlsZeile.indexOf (" ") + 1).toInt();
+      Serial.println ();
       if ((numModus>=0) && (numModus <= 1))
       {
         numICUPaketeAnzeigen = numModus;
@@ -258,6 +315,7 @@ void behandleSerielleBefehle ()
     {
       uint8_t numID = 0;
       numID = strBefehlsZeile.substring (strBefehlsZeile.indexOf (" ") + 1).toInt();
+      Serial.println ();
       if (numID)
       {
         numKontrast = numID;
@@ -268,10 +326,31 @@ void behandleSerielleBefehle ()
         Serial.println ("KONTRAST wegen Fehleingabe nicht geändert.");
       }
     }
+    else if (strBefehl == "DETLIST")
+    {
+      if (!anzECoSDetektoren)
+      {
+         Serial.println ("Es sind keine ECoS Detektoren im System vorhanden.");
+      }
+      else
+      {
+        Serial.println ("ECoS Detektoren im System:");
+        for (idx = 0; idx < anzECoSDetektoren; idx ++)
+        {
+          Serial.print (String (arECoSDetektorID [idx]) + " ");
+          if ((idx % 5) == 0)
+          {
+            Serial.println ();
+          }
+        }
+        Serial.println();
+      }
+    }
     else if (strBefehl == "DETID")
     {
       uint8_t numID = 0;
       numID = strBefehlsZeile.substring (strBefehlsZeile.indexOf (" ") + 1).toInt();
+      Serial.println ();
       if (numID)
       {
         numDetektorID = numID;
@@ -286,6 +365,7 @@ void behandleSerielleBefehle ()
     {
       uint16_t numID = 0;
       numID = strBefehlsZeile.substring (strBefehlsZeile.indexOf (" ") + 1).toInt();
+      Serial.println ();
       if (numID)
       {
         numOledZyklus = numID;
@@ -300,6 +380,7 @@ void behandleSerielleBefehle ()
     {
       uint8_t numID = 0;
       numID = strBefehlsZeile.substring (strBefehlsZeile.indexOf (" ") + 1).toInt();
+      Serial.println ();
       if (numID < 4)
       {
         numDetektorPort = numID;
@@ -338,6 +419,7 @@ void behandleSerielleBefehle ()
       IPAddress localIP = WiFi.localIP();
       
       Serial.println ();
+      Serial.println ("ESU ICU IP       [" + strECoSIP + "]");
       Serial.println ("WLAN SSID        [" + strSSID + "]");
       Serial.println ("WLAN PASSWORT    [" + strPasswort + "]");
       Serial.println ("HOSTNAME         [" + strHostName + "]");
@@ -349,11 +431,13 @@ void behandleSerielleBefehle ()
       Serial.println ("REFRESH          [" + String (numRefreshZyklus) + "]");
       Serial.println ("OLED ZYKLUS      [" + String (numOledZyklus) + "]");
       Serial.println ("ICU DATENANZEIGE [" + String (numICUPaketeAnzeigen) + "]");
+      Serial.println ();
     }
     else if (strBefehl == "REFRESHZYKLUS")
     {
       uint16_t numID = 0;
       numID = strBefehlsZeile.substring (strBefehlsZeile.indexOf (" ") + 1).toInt();
+      Serial.println ();
       if (numID)
       {
         numRefreshZyklus = numID;
@@ -387,7 +471,7 @@ void behandleSerielleBefehle ()
     // Neues Prompt ausgeben
     //
     Serial.print ("...> ");
-    strBefehlsZeile = "";
+    strBefehlsZeile  = "";
     befehlAusfuehren = 0;
   }
 }  // **** Ende von void behandleSerielleBefehle () ****************

@@ -2,7 +2,7 @@
 // Projekt            ECoS / CabControl RailCom Monitor
 // Datei              HTMLConfig.h
 // Erste Bearbeitung  06.11.2026
-// Letzte Veränderung 28.11.2026
+// Letzte Veränderung 05.12.2026
 // Programmierer      rh
 // Status             fertig & operational
 //
@@ -38,7 +38,9 @@ const char CONFIG_PAGE[] PROGMEM = R"rawliteral(
    <div class="description">
        <form form action="/chg" method="POST">
          <div class="wrapper">
-           <div class="box">IP Adresse</div>
+           <div class="box">ICU IP Adresse</div>
+           <div class="numbox"><input id="ICUIP" name="ICUIP" value=%ICUIPADRESSE%></div>
+           <div class="box">eigene IP Adresse</div>
            <div class="numbox">%IPADRESSE%</div>
            <div class="box">MAC Adresse</div>
            <div class="numbox">%MACADRESSE%</div>

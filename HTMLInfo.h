@@ -2,7 +2,7 @@
 // Projekt            ECoS / CabControl RailCom Monitor
 // Datei              HTMLInfo.h
 // Erste Bearbeitung  06.11.2026
-// Letzte Veränderung 28.11.2026
+// Letzte Veränderung 07.12.2026
 // Programmierer      rh
 // Status             fertig && operational 
 //
@@ -41,11 +41,11 @@ const char INFO_PAGE[] PROGMEM = R"rawliteral(
     <p>Der Monitor kann wahlweise die Belegungsdaten aller durch ECoSDetektoren überwachter Gleisabschnitte visualisieren (globales Display) oder aber nur die Belegung eines einzelnen Gleisabschnittes (lokales Display)</p>
     <p></p>
     <b>Version %VERSION% vom %BUILDDATE%</b></p>
-    <p>Dies ist freie Software. Sie kann für private, nichtkommerzielle Zwecke uneingeschränkt genutzt werden und unterliegt der GNU GPL v3.0. Eine Version dieser Lizenz liegt dem Quellcode dieser Software bei.</p>
+    <p>Dies ist freie Software. Sie darf weitergegeben und/oder verändert werden gemäß der Vorgaben der GNU General Public License, Version 3 oder neuer, die von der Free Software Foundation herausgegeben wurde. Eine Version dieser Lizenz liegt dem Quellcode dieser Software bei.</p>
     <div class="scroll-container">
     <p class="scroll-text">
       Folgende Komponenten und Bibliotheken<br>
-      Wurden bei der Erstellung des Systems<br>
+      wurden bei der Erstellung des Systems<br>
       verwendet:<br><br>
       Arduino IDE v2.3.11<br>
       Board Package esp32 v3.3.12<br>

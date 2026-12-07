@@ -2,7 +2,7 @@
 // Projekt            ECoS / CabControl RailCom Monitor
 // Datei              webhandler.h
 // Erste Bearbeitung  06.11.2026
-// Letzte Veränderung 28.11.2026
+// Letzte Veränderung 07.12.2026
 // Programmierer      rh
 // Status             fertig && operational 
 //
@@ -41,7 +41,7 @@ void handleHome(WiFiClient& client, const String& method, const String& request,
 void handleInfo(WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) {
   String response = INFO_PAGE;
   
-  response.replace("%STYLES_CSS%", STYLES_CSS);
+  response.replace ("%STYLES_CSS%", STYLES_CSS);
   response.replace ("%VERSION%", versionCode);
   response.replace ("%BUILDDATE%", compileDatum);
   
@@ -60,6 +60,7 @@ void handleConfig(WiFiClient& client, const String& method, const String& reques
   int rssi = WiFi.RSSI();
 
   response.replace("%STYLES_CSS%", STYLES_CSS);
+  response.replace("%ICUIPADRESSE%", strECoSIP);
   response.replace("%IPADRESSE%", localIP.toString());
   response.replace("%MACADRESSE%", WiFi.macAddress());
   response.replace("%WLANSSID%", WiFi.SSID());
@@ -216,6 +217,90 @@ void handleDisplay(WiFiClient& client, const String& method, const String& reque
 
 
 // **************************************************************************************
+// Behandlungsroutine zur grafischen Anzeige von RailComDaten im Web Interface
+//
+void handleGrafik (WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) {
+  String response = GRAFIK_PAGE;
+  uint8_t idx = 0;
+  structLokDaten lokDaten = {0,"",0,0,0,0,0,""};
+  String strTok = "";
+  
+  //
+  // Der überwachte Gleisabschnitt wird durch numDetektorID und numDetektorPort identifiziert, 
+  // also Daten aus dem entsprechenden Listeneintrag extrahieren.
+  //
+  idx = 0;
+  while (idx < anzECoSDetektorenRailCom)
+  {
+    if ((arRailComDaten[idx].detID == numDetektorID) && (arRailComDaten[idx].detSubID == numDetektorPort))
+    {
+      break;
+    }
+    idx++;
+  }
+  //
+  // Lokdaten holen
+  //
+  if ((idx < anzECoSDetektorenRailCom) && (arRailComDaten[idx].dccAddr > 0))
+  {
+    lokDaten = holeLokDaten (arRailComDaten[idx].dccAddr);
+  }    
+
+  response.replace("%STYLES_CSS%", STYLES_CSS);
+  response.replace("%REFRESHCYCLE%", String ((float) numRefreshZyklus / 1000.0));
+  response.replace("%DETID%", String(numDetektorID));
+  response.replace("%PORTID%", String(numDetektorPort));
+  
+  if ((arRailComDaten[idx].dccAddr > 0) && (numICUAktiv != STATUSSTOP))
+  {
+    response.replace("%LOKNAME%", lokDaten.lokName);
+
+    response.replace("%LOKICON%", lokDaten.lokRichtung ? iconLokRueck : iconLokVor);
+    response.replace("%GESCHWINDIGKEIT%", String (lokDaten.lokGeschwindigkeit));
+
+    response.replace("%LOKID%", String (lokDaten.lokID));
+    response.replace("%DCCADDR%", String (lokDaten.dccAddr));
+    response.replace("%VERBUND%", (lokDaten.lokVerbund == 0) ? "keine " : "");
+    response.replace("%PHASE%", (arRailComDaten[idx].detPhase == 0) ? "in Phase" : "gegen Phase");
+    //
+    // Stati der Funktionstasten, soweit übermittelt, aktualisieren.
+    // Es werden max. 32 Funktionstasten unterstützt
+    // 
+    for (idx = 0; idx < 32; idx++)
+    {
+      strTok = "%F" + String (idx) + "CHK%";
+      if (lokDaten.funcSet.length() > idx)
+      {
+        response.replace (strTok, (lokDaten.funcSet[idx] != '0') ? "checked" : "");
+      }
+    }
+  }
+  else
+  {
+    response.replace("%LOKNAME%", (numICUAktiv == STATUSSTOP) ? "Gleisspannung STOP" : "kein RailCom");
+
+    response.replace("%LOKICON%", iconLokIdle);
+    response.replace("%GESCHWINDIGKEIT%", "---");
+
+    response.replace("%LOKID%", "----");
+    response.replace("%DCCADDR%", "-----");
+    response.replace("%VERBUND%", "keine " );
+    response.replace("%PHASE%", "./.");
+    //
+    // Stati der Funktionstasten, soweit übermittelt, aktualisieren.
+    // Es werden max. 32 Funktionstasten unterstützt
+    // 
+    for (idx = 0; idx < 32; idx++)
+    {
+      strTok = "%F" + String (idx) + "CHK%";
+      response.replace (strTok, "checked disabled");
+    }
+  }
+  server.sendResponse(client, response.c_str());
+}  // **** Ende von  void handleGrafik (...)  ****************
+
+
+// **************************************************************************************
 // Behandlungsroutine für den HTML-Fehler "404 - Page not found"
 //
 void handleError(WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) {
@@ -238,9 +323,11 @@ void handleChange (WiFiClient& client, const String& method, const String& reque
   //
   // Parameter aus JSONData extrahieren
   //
-  strHostName = strData.substring(strData.indexOf("=") + 1, strData.indexOf("&"));
-  
+  strECoSIP = strData.substring(strData.indexOf("=") + 1, strData.indexOf("&"));
   strData = strData.substring(strData.indexOf("&") + 1);
+  strHostName = strData.substring(strData.indexOf("=") + 1, strData.indexOf("&"));
+  strData = strData.substring(strData.indexOf("&") + 1);
+  
   strArgument = strData.substring(strData.indexOf("=") + 1, strData.indexOf("&"));
   numKontrast = strArgument.toInt();
 

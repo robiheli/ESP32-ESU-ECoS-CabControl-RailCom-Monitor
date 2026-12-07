@@ -3,7 +3,7 @@
 // Datei              global.h
 // Bearbeiter         rh 
 // erste Erstellung   22.10.2026
-// letzte Bearbeitung 29.11.2026
+// letzte Bearbeitung 06.12.2026
 // Status             fertig & operational
 //
 // Diese Datei umfasst globale Definitionen und Deklarationen
@@ -41,14 +41,14 @@ Adafruit_SSD1306 display(OLED_BREITE, OLED_HOEHE, &Wire, -1);
 uint8_t numKontrast = 128;                                           // Kontrast (0..255) des OLED Displays
 
 const String versionCode  = "1.0.004";
-const String compileDatum = "29.11.2026";
+const String compileDatum = "07.12.2026";
 
 String strSSID     = "";                                             // WLAN-Name
 String strPasswort = "";                                             // WLAN-Passwort
 String strHostName = "";                                             // Netzwerkname des Systems
  
-const char* ecos_ip  = "192.168.65.1";                               // IP-Adresse der ECoS / CabControl
-const uint16_t ecos_port = 15471;                                    // Standard PC-Interface Port der ECoS / CabControl
+String          strECoSIP = "192.168.65.1";                          // IP-Adresse der ECoS / CabControl
+const  uint16_t ecos_port = 15471;                                   // Standard PC-Interface Port der ECoS / CabControl
 
 String strECoSDatenpaket = "";                                       // globaler Puffer für Empfangsdaten 
 
@@ -97,6 +97,7 @@ typedef struct _structLokDaten
   uint8_t  lokAktiv;
   uint16_t lokGeschwindigkeit;
   uint8_t  lokVerbund;
+  String   funcSet;
 } structLokDaten;
 
 typedef struct _structECoSDetektorDaten
@@ -128,4 +129,5 @@ uint8_t  numICUPaketeAnzeigen  = 0;                                  // Steuert 
 
 uint8_t numICUAktiv = 0;
 
+uint8_t numWiederholung = 0;                                          // Schleifenzähler für gescheiterten Verbindungsaufbau zur ECoS / CabControl
 #endif

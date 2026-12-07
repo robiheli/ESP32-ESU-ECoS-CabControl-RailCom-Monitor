@@ -2,7 +2,7 @@
 // Projekt            ECoS / CabControl RailCom Monitor
 // Datei              HTMLHome.h
 // Erste Bearbeitung  06.11.2026
-// Letzte Veränderung 24.11.2026
+// Letzte Veränderung 01.12.2026
 // Programmierer      rh
 // Status             fertig & operational
 //
@@ -45,6 +45,9 @@ const char HOME_PAGE[] PROGMEM = R"rawliteral(
       </li>
       <li class="nav-item">
         <a href="/dsp" class="nav-link">RailCom Anzeige</a>
+      </li>
+      <li class="nav-item">
+        <a href="/grf" class="nav-link">RailCom Grafik</a>
       </li>
       <li class="nav-item">
         <a href="/inf" class="nav-link">Info über ...</a>

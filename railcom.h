@@ -3,7 +3,7 @@
 // Datei              railcom.h
 // Bearbeiter         rh 
 // erste Erstellung   24.10.2026
-// letzte Bearbeitung 27.11.2026
+// letzte Bearbeitung 03.12.2026
 // Status             fertig & operational
 //
 // In den Funktionen dieser Datei erfolgt die Verarbeitung der gesammelten RailCom Daten der 
@@ -38,7 +38,7 @@ void aktualisiereECoSLokListe (uint16_t lokID, String strAktion)
      //
      arLokDaten[anzLoks].lokID = lokID;
      anzLoks++;
-     sendeBefehl ("request (" + String (lokID) + ",view,attribute[name],attribute[addr],attribute[dir],attribute[multi],attribute[realspeed])");
+     sendeBefehl ("request (" + String (lokID) + ",view,attribute[name],attribute[addr],attribute[dir],attribute[multi],attribute[realspeed],attribute[funcset])");
 
      return;
   }
@@ -69,7 +69,7 @@ void aktualisiereECoSLokListe (uint16_t lokID, String strAktion)
      {
        j = anzLoks - 1;
      }
-     arLokDaten[j] = {0,"",0,0,0,0,0};
+     arLokDaten[j] = {0,"",0,0,0,0,0,""};
      anzLoks--; 
   }
 }  // **** Ende von  void aktualisiereECoSLokListe (...)  ****************
@@ -155,7 +155,11 @@ void aktualisiereLokListe (uint16_t numLokID, String strAttribut, String strWert
   }
   else if (strAttribut == "realspeed")
   {
-    arLokDaten[idx].lokGeschwindigkeit = strWert.toInt();; 
+    arLokDaten[idx].lokGeschwindigkeit = strWert.toInt(); 
+  }
+  else if (strAttribut == "funcset")
+  {
+    arLokDaten[idx].funcSet = strWert;
   }
 }  // **** Ende von  void  aktualisiereLokListe (...)  ****************
 
@@ -163,7 +167,7 @@ void aktualisiereLokListe (uint16_t numLokID, String strAttribut, String strWert
 structLokDaten holeLokDaten (uint16_t dccAddr)
 {
   uint8_t idx = 0;
-  structLokDaten lokDaten = {0,"",0,0,0,0,0};
+  structLokDaten lokDaten = {0,"",0,0,0,0,0,""};
 
   while (idx < anzLoks)
   {
@@ -323,7 +327,8 @@ void verarbeiteECoSRailComDaten ()
                                                                  (strECoSDatenpaket.indexOf ("addr[")      >= 0) ||
                                                                  (strECoSDatenpaket.indexOf ("dir[")       >= 0) ||
                                                                  (strECoSDatenpaket.indexOf ("multi[")     >= 0) ||
-                                                                 (strECoSDatenpaket.indexOf ("realspeed[") >= 0)))
+                                                                 (strECoSDatenpaket.indexOf ("realspeed[") >= 0) ||
+                                                                 (strECoSDatenpaket.indexOf ("funcset[")   >= 0)))
       {
         //
         // RailCom Meldung des mit Lok ID spezifizierten Fahrzeugs 

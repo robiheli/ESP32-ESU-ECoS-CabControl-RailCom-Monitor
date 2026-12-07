@@ -3,7 +3,7 @@
 // Datei              esucom.h
 // Bearbeiter         rh 
 // erste Erstellung   22.10.2026
-// letzte Bearbeitung 27.11.2026
+// letzte Bearbeitung 07.12.2026
 // Status             fertig & operational
 //
 // Diese Datei fasst alles zusammen, was mit der TCP/IP-Kommunikation zwischen ECoS / CabControl und
@@ -78,14 +78,14 @@ String receiveReply ()
 void verbindeMitESUICU () 
 {
   Serial.print("Verbinde mit ECoS / CabControl über IP ");
-  Serial.print(ecos_ip);
+  Serial.print(strECoSIP);
   Serial.print(":");
   Serial.println(ecos_port);
 
-  if (ecosClient.connect(ecos_ip, ecos_port)) 
+  if (ecosClient.connect(strECoSIP.c_str(), ecos_port)) 
   {
     Serial.println("Erfolgreich mit ECoS / CabControl verbunden!");
-    
+    numWiederholung = 0;
     // Kurz warten, bis die ICU ihre Begrüßungsnachricht gesendet hat
     delay(500);
     while(ecosClient.available()) 
@@ -96,8 +96,16 @@ void verbindeMitESUICU ()
   } 
   else 
   {
-    Serial.println("Verbindung zur ECoS / CabControl fehlgeschlagen. Neuer Versuch in 10 Sekunden...");
-    delay (10000);
+    numWiederholung ++;
+    if (numWiederholung > 4)
+    {
+      erfasseICUIP ();
+    }
+    else
+    {
+      Serial.println("Verbindung zur ECoS / CabControl fehlgeschlagen. Neuer Versuch in 10 Sekunden...");
+      delay (10000);
+    }
   }
 }  // ****  Ende von void verbindeMitESUICU ()  ****************
 
@@ -340,7 +348,7 @@ void ermittleECoSLokManagerLokListe ()
 
 // **************************************************************************************
 // Funktion zur Abfrage der Detaildaten einer im Lok Manager registrierten Lokomotive über deren Objekt-ID.
-// Sie sendet den Befehl "get(locoID, name, addr, active, dir, realspeed, multi)" an die ECoS / CabControl.
+// Sie sendet den Befehl "get(locoID, name, addr, active, dir, realspeed, multi, funcset)" an die ECoS / CabControl.
 // Die Antwort hat folgenden Aufbau:
 //   <REPLY get(locoID, name, addr, active, dir, realspeed, multi)>
 //   locoID name[]
@@ -349,6 +357,7 @@ void ermittleECoSLokManagerLokListe ()
 //   locoID dir[]
 //   locoID realspeed[]
 //   locoID multi[]
+//   locoID funcset[]
 //   <END 0 (OK)>
 //
 structLokDaten ermittleECoSLokManagerLokDaten (uint16_t lokID)
@@ -356,7 +365,7 @@ structLokDaten ermittleECoSLokManagerLokDaten (uint16_t lokID)
   String strReply = "";
   structLokDaten lokDaten = {0,"",0,0,0,0,0};
 
-  sendeBefehl ("get(" + String (lokID) + ",name,addr,dir,active,realspeed,multi)");  // Lokdaten aus Lok Manager lesen
+  sendeBefehl ("get(" + String (lokID) + ",name,addr,dir,active,realspeed,multi,funcset)");  // Lokdaten aus Lok Manager lesen
   delay (250);
   strReply = receiveReply ();                             // Liest die komplette Antwort auf den zuvor gesendeten Befehl
   if (strReply.indexOf("\r") > 0)
@@ -378,6 +387,9 @@ structLokDaten ermittleECoSLokManagerLokDaten (uint16_t lokID)
     strReply = strReply.substring(strReply.indexOf("\r") + 1);
   
     lokDaten.lokVerbund = strReply.substring(strReply.indexOf("[") + 1, strReply.indexOf("]")).toInt();
+    strReply = strReply.substring(strReply.indexOf("\r") + 1);
+
+    lokDaten.funcSet = strReply.substring(strReply.indexOf("[") + 1, strReply.indexOf("]"));
   }
   return (lokDaten);
 }  // Ende von  structRailComData ermittleECoSLokManagerLokDaten (uint16_t locoID)  ****************  
@@ -411,6 +423,7 @@ void ermittleECoSLokManagerKonfiguration ()
        arLokDaten[idx].lokAktiv = lokDaten.lokAktiv;
        arLokDaten[idx].lokGeschwindigkeit = lokDaten.lokGeschwindigkeit;
        arLokDaten[idx].lokVerbund = lokDaten.lokVerbund;
+       arLokDaten[idx].funcSet = lokDaten.funcSet;
     } 
   }
 }  // **** Ende von  void ermittleECoSLokManagerKonfiguration ()  ****************
@@ -446,7 +459,7 @@ void starteICUBenachrichtigungen ()
 
   for (idx = 0; idx < anzLoks; idx++)
   {
-    sendeBefehl ("request (" + String (arLokDaten[idx].lokID) + ",view,attribute[name],attribute[addr],attribute[dir],attribute[multi],attribute[realspeed])");     // bei allen RailCom fähigen Loks
+    sendeBefehl ("request (" + String (arLokDaten[idx].lokID) + ",view,attribute[name],attribute[addr],attribute[dir],attribute[multi],attribute[realspeed],attribute[funcset])");     // bei allen RailCom fähigen Loks
     delay(250);
     strReply = receiveReply ();                                                // Liest die komplette Antwort auf den zuvor gesendeten Befehl
   }

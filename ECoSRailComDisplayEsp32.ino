@@ -2,7 +2,7 @@
 // Projekt            ECoS / CabControl RailCom Monitor
 // Datei              ECoSRailComDisplayEsp32.h
 // erste Bearbeitung  22.10.2026
-// letzte Veränderung 29.11.2026
+// letzte Veränderung 07.12.2026
 // Programmierer      rh 
 // Status             fertig & operational
 //
@@ -40,10 +40,20 @@
 //   + Änderung aller Texte von ESP32-C3 auf ESP32
 //  v1.0.003 vom 28.11.2026
 //   + diverse Korrekturen an Schreibweisen von Texten.
-//   + Fehlerhafte  Anzeige in Parameter ändern Webseite korrigiert
+//   + Fehlerhafte Anzeige in Parameter ändern Webseite korrigiert
 //   + Anpassungen an Info Webseite
-//  v1.0.004 vom 29.11.2026
+//  v1.0.004 vom 07.12.2026
 //   + Korrektur bei Befehlseingabe über das serielle Interface
+//   + Ausgabe von HTML request/response Daten in config.h des DIYables_ESP32_WebServer
+//     abgestellt.
+//   + Webseitenrahmen zur grafische Anzeige von RailCom Daten im Web Interface hinzugefügt.
+//   + Webseitenrahmen der Hauptseite um Aufruflink zur grafischen RailCom Anzeige erweitert.
+//   + Änderung an Info Webseite bzgl. Gnu Public License v3.
+//   + grafische Anzeige von RailCom Daten im Web Interface auscodiert.
+//   + IP Adresse der ECoS/CabControl editierbar gemacht. NVRAM Parameter ergänzt.
+//   + Befehl DETLIST im seriellen Interface ergänzt.
+//   + Befehl KONTRAST im seriellen Interface Wertebereich geändert auf 1..255
+//   + Rechtschreibfehler Korrektur in HTMLInfo Webseite
 // ************************************************************************************************
 
 #include <SPI.h>
@@ -59,16 +69,16 @@
 #include "HTMLConfig.h"
 #include "HTMLDisplay.h"
 #include "HTMLError.h"
+#include "HTMLGrafik.h"
 #include "HTMLHome.h"
 #include "HTMLInfo.h"
 #include "HTMLReset.h"
 #include "global.h"
 #include "nvram.h"
+#include "serialcmd.h"
 #include "esucom.h"
 #include "railcom.h"
 #include "datadisp.h"
-#include "serialcmd.h"
-
 #include "webhandler.h"
 
 
@@ -163,6 +173,7 @@ void setup ()
   server.addRoute("/chg", handleChange);
   server.addRoute("/cnf", handleConfig);
   server.addRoute("/dsp", handleDisplay);
+  server.addRoute("/grf", handleGrafik);
   server.addRoute("/inf", handleInfo);
   server.addRoute("/rst", handleNeustart);
 

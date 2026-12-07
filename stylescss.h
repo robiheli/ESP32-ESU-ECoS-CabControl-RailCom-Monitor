@@ -170,6 +170,30 @@ const char STYLES_CSS[] PROGMEM = R"rawliteral(
       border-radius: 8px;
       background-color: #f0f0cc;
     }
+
+    .fugrid {
+      max-width: 384px;
+      margin: 0px auto;
+      display: grid;
+      grid-template-columns: 4% 9% 4% 9% 4% 9% 4% 9% 4% 9% 4% 9% 4% 9% 4% 7%;
+      grid-gap: 0px;
+      color: #008800;
+    }
+    .fugrid-cell:nth-child(odd) {
+      height: 20px;
+      justify-self: flex-end;
+      align-items: self-end;
+    }
+    input[type="checkbox"]:read-only {
+      opacity: 1;
+      pointer-events: none;
+      width: 18px;
+      height: 18px;
+      margin: 2px;
+      color: #008800;
+      accent-color: #008800;
+      background-color: #008800;
+    }
 )rawliteral";
 
 #endif

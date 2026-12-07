@@ -2,7 +2,7 @@
 // Projekt            ECoS / CabControl RailCom Monitor
 // Datei              nvram.h
 // Erste Bearbeitung  09.11.2026
-// Letzte Veränderung 27.11.2026
+// Letzte Veränderung 04.12.2026
 // Programmierer      rh
 // Status             fertig && operational 
 //
@@ -38,6 +38,7 @@ void writeNVRAMPrefs ()
   myPrefs.putInt    ("IDAT", numICUPaketeAnzeigen);        // Anzeigesteuerung für Datenpakete von der ECoS / CabControl
   myPrefs.putInt    ("OLED", numOledZyklus);               // jeweilige OLED Anzeigedauer im Betriebsmodus MODUSDETEKTOR 
   myPrefs.putInt    ("RDLY", numRefreshZyklus);            // Aktualisierungsintervall für Webanzeige in Sekunden
+  myPrefs.putString ("ICIP", strECoSIP);                   // IP Adresse der ECoS / CabControl
   myPrefs.putString ("SSID", strSSID);                     // WLAN Name
   myPrefs.putString ("PASS", strPasswort);                 // WLAN Passwort
   myPrefs.putString ("HOST", strHostName);                 // Hostname im IP Netzwerk 
@@ -60,6 +61,7 @@ void readNVRAMPrefs ()
   numICUPaketeAnzeigen = myPrefs.getInt    ("IDAT", 0); 
   numOledZyklus        = myPrefs.getInt    ("OLED", 1000);
   numRefreshZyklus     = myPrefs.getInt    ("RDLY", 2500);
+  strECoSIP            = myPrefs.getString ("ICIP", "192.168.65.1");
   strSSID              = myPrefs.getString ("SSID", "");
   strPasswort          = myPrefs.getString ("PASS", "");
   strHostName          = myPrefs.getString ("HOST", "");
@@ -85,6 +87,7 @@ void initNVRAMPrefs ()
   myPrefs.putInt    ("IDAT", 0);                                     // Anzeigesteuerung für Datenpakete von der ECoS / CabControl
   myPrefs.putInt    ("OLED", 1250);                                  // jeweilige OLED Anzeigedauer im Betriebsmodus MODUSDETEKTOR
   myPrefs.putInt    ("RDLY", 2500);                                  // Aktualisierungsintervall für Webanzeige in Sekunden
+  myPrefs.putString ("ICIP", "");                                    // IP Adresse der ECos / CabControl
   myPrefs.putString ("SSID", "");                                    // WLAN Name
   myPrefs.putString ("PASS", "");                                    // WLAN Passwort
   myPrefs.putString ("HOST", "");                                    // Hostname im IP Netzwerk
