@@ -2,7 +2,7 @@
 // Projekt            ECoS / CabControl RailCom Monitor
 // Datei              nvram.h
 // Erste Bearbeitung  09.11.2026
-// Letzte Veränderung 04.12.2026
+// Letzte Veränderung 14.12.2026
 // Programmierer      rh
 // Status             fertig && operational 
 //
@@ -31,7 +31,8 @@ void writeNVRAMPrefs ()
   Preferences myPrefs;
 
   myPrefs.begin     ("rhengine", false);
-  myPrefs.putInt    ("MODE", numBetriebsModus);            // Betriebsmodus lokal == 1, global == 0
+  myPrefs.putInt    ("MODE", numBetriebsModus);            // Betriebsmodus lokal == 3, detektor == 2, global == 1
+  myPrefs.putInt    ("POVM", numPovModus);                 // PoV Modus :  1 == FS View, 2 == externer Betrachtermodus
   myPrefs.putInt    ("EDID", numDetektorID);               // ECoSDetector Objekt ID der ECoS / CabControl für lokalen Betriebsmodus 
   myPrefs.putInt    ("EDPT", numDetektorPort);             // ECoSDetector Objekt SubID (Port) für lokalen Betriebsmodus 
   myPrefs.putInt    ("DSPC", numKontrast);                 // OLED Kontrast
@@ -55,6 +56,7 @@ void readNVRAMPrefs ()
 
   myPrefs.begin ("rhengine", true);
   numBetriebsModus     = myPrefs.getInt    ("MODE", 1);
+  numPovModus          = myPrefs.getInt    ("POVM", 0);
   numDetektorID        = myPrefs.getInt    ("EDID", 0);
   numDetektorPort      = myPrefs.getInt    ("EDPT", 0);
   numKontrast          = myPrefs.getInt    ("DSPC", 64);
@@ -81,13 +83,14 @@ void initNVRAMPrefs ()
   myPrefs.begin     ("rhengine", false);
   myPrefs.putLong   ("RCDM", 0xbeefbabe);                            // Magic Word
   myPrefs.putInt    ("MODE", 1);                                     // Betriebsmodus global == 1, lokal Detektor == 2, lokal == 1
+  myPrefs.putInt    ("POVM", 1);                                     // PoV Modus :  1 == FS View, 2 == externer Betrachtermodus
   myPrefs.putInt    ("EDID", 0);                                     // ECoSDetector Objekt ID der ECoS / CabControl für lokalen Betriebsmodus 
   myPrefs.putInt    ("EDPT", 0);                                     // ECoSDetector Objekt SubID (Port) für lokalen Betriebsmodus 
   myPrefs.putInt    ("DSPC", 64);                                    // OLED Kontrast
   myPrefs.putInt    ("IDAT", 0);                                     // Anzeigesteuerung für Datenpakete von der ECoS / CabControl
   myPrefs.putInt    ("OLED", 1250);                                  // jeweilige OLED Anzeigedauer im Betriebsmodus MODUSDETEKTOR
   myPrefs.putInt    ("RDLY", 2500);                                  // Aktualisierungsintervall für Webanzeige in Sekunden
-  myPrefs.putString ("ICIP", "");                                    // IP Adresse der ECos / CabControl
+  myPrefs.putString ("ICIP", "192.168.65.1");                        // IP Adresse der ECos / CabControl
   myPrefs.putString ("SSID", "");                                    // WLAN Name
   myPrefs.putString ("PASS", "");                                    // WLAN Passwort
   myPrefs.putString ("HOST", "");                                    // Hostname im IP Netzwerk

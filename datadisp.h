@@ -3,8 +3,8 @@
 // Datei              datadisp.h
 // Bearbeiter         rh 
 // erste Erstellung   24.10.2026
-// letzte Bearbeitung 27.11.2026
-// Status             in Bearbeitung
+// letzte Bearbeitung 15.12.2026
+// Status             fertig && operational
 //
 // Diese Datei fasst alles zusammen, was mit der Ausgabe von Text- bzw. Grafikdaten auf
 // dem OLED-Display zusammenhängt.
@@ -253,9 +253,25 @@ void railComGrafikAnzeigen (uint16_t dccAddr, uint8_t Phase, uint8_t Richtung, u
 	// Loksymbol darstellen
 	// Schlot rechts --> Fahrtrichtung vorwärts
 	// Schlot links  --> Fahrtrichtung rückwärts
+	// bei eingestelltem PoV Modus 2 werden die Symbole gespiegelt dargestellt
 	//
-	display.drawBitmap(0, 0, Richtung ? iconLokRev : iconLok, 40, 23, SSD1306_WHITE);
-  
+	if (numPovModus == 1)
+	{
+	  display.drawBitmap(0, 0, Richtung ? iconLokRev : iconLok, 40, 23, SSD1306_WHITE);
+	}
+  else 	if (numPovModus == 2)
+	{
+	  display.drawBitmap(0, 0, Richtung ? iconLok : iconLokRev, 40, 23, SSD1306_WHITE);
+
+    //
+		// Merker für PoV setzen
+		//
+		display.drawLine (2, 20, 3, 20, WHITE);
+		display.drawLine (1, 21, 4, 21, WHITE);
+		display.drawLine (1, 21, 4, 21, WHITE);
+		display.drawLine (2, 23, 3, 23, WHITE);
+	}
+ 
 	//
 	// Aufgleisrichtung darstellen
 	// in Phase --> Pfeil nach rechts
@@ -427,6 +443,10 @@ void oledAnzeigeAktualisieren ()
           if (millis () - zeitMarke > numOledZyklus)
           {
             idxDsp++;
+						if (idxDsp == 4)
+						{
+							idxDsp = 0;
+						}
             numAnzeigenWechsel = OLEDANZEIGEDETEKTORINFO;
             zeitMarke = millis ();
           }

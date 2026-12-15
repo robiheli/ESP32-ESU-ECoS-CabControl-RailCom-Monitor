@@ -3,7 +3,7 @@
 // Datei              global.h
 // Bearbeiter         rh 
 // erste Erstellung   22.10.2026
-// letzte Bearbeitung 06.12.2026
+// letzte Bearbeitung 15.12.2026
 // Status             fertig & operational
 //
 // Diese Datei umfasst globale Definitionen und Deklarationen
@@ -21,6 +21,20 @@
 
 #ifndef _GLOBAL_H
 #define _GLOBAL_H
+
+//
+// Gibt es mehrere CPU Kerne ?
+//
+#if CONFIG_FREERTOS_UNICORE
+#define ARDUINO_RUNNING_CORE 0
+#else
+#define ARDUINO_RUNNING_CORE 1
+#endif
+
+
+#if (ARDUINO_RUNNING_CORE == 1)
+#define WAKEUP_GPIO GPIO00
+#endif
 
 #define MAXDETEKTOREN 100                                            // max. Anzahl Rückmeldemodule
 #define MAXLOKS       100                                            // max. Anzahl Lokomotiven 
@@ -40,8 +54,10 @@ Adafruit_SSD1306 display(OLED_BREITE, OLED_HOEHE, &Wire, -1);
 
 uint8_t numKontrast = 128;                                           // Kontrast (0..255) des OLED Displays
 
-const String versionCode  = "1.0.004";
-const String compileDatum = "07.12.2026";
+ESPCPUTemp tempSensor;                                               // ESP32 interner Sensor zur Messung der Kerntemperatur
+
+const String versionCode  = "1.2.000";
+const String compileDatum = "15.12.2026";
 
 String strSSID     = "";                                             // WLAN-Name
 String strPasswort = "";                                             // WLAN-Passwort
@@ -127,7 +143,89 @@ uint8_t  numICUPaketeAnzeigen  = 0;                                  // Steuert 
 
 #define STATUSSTOP 0
 
-uint8_t numICUAktiv = 0;
+uint8_t numICUAktiv        = 0;                                        // Zentrale STOP / GO für Gleisspannung 
 
-uint8_t numWiederholung = 0;                                          // Schleifenzähler für gescheiterten Verbindungsaufbau zur ECoS / CabControl
+uint8_t numWiederholung    = 0;                                        // Schleifenzähler für gescheiterten Verbindungsaufbau zur ECoS / CabControl
+
+#define POVMODUSFS           1
+#define POVMODUSVIEW         2
+uint8_t numPovModus        = 1;                                        // PoV Modus : 1 == FS View, 2 == externer Betrachtermodus
+
+class ZeitSpanne {
+ public:
+   ZeitSpanne(int32_t milliSekunden = 0L);
+   ZeitSpanne(int16_t tage, int8_t stunden, int8_t minuten, int8_t sekunden, int16_t milliSekunden);
+   ZeitSpanne(const ZeitSpanne &copy);
+ 
+   int16_t tage()          const { return _milliSekunden / 86400000L        ; }
+   int8_t  stunden()       const { return _milliSekunden / 3600000L % 24    ; }
+   int8_t  minuten()       const { return _milliSekunden / 60000L   % 60    ; }
+   int8_t  sekunden()      const { return _milliSekunden / 1000L    % 60    ; }
+   int16_t milliSekunden() const { return _milliSekunden            % 1000L ; }
+   
+   ZeitSpanne operator+(const ZeitSpanne &right) const;
+   ZeitSpanne operator-(const ZeitSpanne &right) const;
+ 
+ protected:
+   int32_t _milliSekunden; 
+ };
+
+/**************************************************************************/
+/*!
+    @brief  Erzeugt ein neues ZeitSpanne Objekt in Millisekunden
+    @param milliSekunden Spanne in Millisekunden
+*/
+/**************************************************************************/
+ZeitSpanne::ZeitSpanne(int32_t milliSekunden) : _milliSekunden(milliSekunden) {}
+
+/**************************************************************************/
+/*!
+    @brief  erzeugt ein neues ZeitSpanne Objekt unter Verwendung von 
+   Tage/Stunden/Minuten/Sekunden/Millisekunden, z.B. erzeuge ein ZeitSpanne Objekt 
+   mit einer  Dauer von 3 Stunden, 45 Minuten und 26 Sekunden:
+   new Zeitspanne (0, 3, 45, 26, 0);
+    @param tage anteilige Tage
+    @param stunden anteilige Stunden
+    @param minuten anteilige Minuten
+    @param sekunden anteilige Sekunden
+    @param milliSekunden anteilige Millisekunden
+*/
+/**************************************************************************/
+ZeitSpanne::ZeitSpanne(int16_t tage, int8_t stunden, int8_t minuten, int8_t sekunden, int16_t milliSekunden)
+    : _milliSekunden((int32_t) tage          * 86400000L + 
+                     (int32_t) stunden       * 3600000L  +
+                     (int32_t) minuten       * 60000L    + 
+                     (int32_t) sekunden      * 1000L     + 
+                     (int32_t) milliSekunden) {}
+
+/**************************************************************************/
+/*!
+    @brief  Copy Konstruktor, erzeuge ZeitSpanne Objekt durch Kopieren eines vorhandenen
+    @param copy das zu kopierende ZeitSpanne Objekt
+*/
+/**************************************************************************/
+ZeitSpanne::ZeitSpanne(const ZeitSpanne &copy) : _milliSekunden(copy._milliSekunden) {}
+
+/**************************************************************************/
+/*!
+    @brief  Addition eines ZeitSpanne Objektes
+    @param right zu addierendes ZeitSpanne Objekt
+    @return neues ZeitSpanne Objekt, das die Summe enthält
+*/
+/**************************************************************************/
+ZeitSpanne ZeitSpanne::operator+(const ZeitSpanne &right) const {
+  return ZeitSpanne(_milliSekunden + right._milliSekunden);
+}
+
+/**************************************************************************/
+/*!
+    @brief  Subtraktion  eines ZeitSpanne Objektes
+    @param right abzuziehendes ZeitSpanne Objekt
+    @return neues ZeitSpanne Objekt, das die Differenz enthält
+*/
+/**************************************************************************/
+ZeitSpanne ZeitSpanne::operator-(const ZeitSpanne &right) const {
+  return ZeitSpanne(_milliSekunden - right._milliSekunden);
+}
+
 #endif

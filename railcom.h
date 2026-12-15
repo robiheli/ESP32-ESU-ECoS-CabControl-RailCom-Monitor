@@ -3,7 +3,7 @@
 // Datei              railcom.h
 // Bearbeiter         rh 
 // erste Erstellung   24.10.2026
-// letzte Bearbeitung 03.12.2026
+// letzte Bearbeitung 08.12.2026
 // Status             fertig & operational
 //
 // In den Funktionen dieser Datei erfolgt die Verarbeitung der gesammelten RailCom Daten der 

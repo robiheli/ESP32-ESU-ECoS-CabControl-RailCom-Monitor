@@ -3,7 +3,7 @@
 // Datei              esucom.h
 // Bearbeiter         rh 
 // erste Erstellung   22.10.2026
-// letzte Bearbeitung 07.12.2026
+// letzte Bearbeitung 11.12.2026
 // Status             fertig & operational
 //
 // Diese Datei fasst alles zusammen, was mit der TCP/IP-Kommunikation zwischen ECoS / CabControl und
@@ -47,29 +47,7 @@ String empfangeECoSDatenpaket ()
     strAntwort += strLine + "\n";
   }
   return (strAntwort);
-} // **** Ende von  String receiveECoSDatenpaket ()  ****************
-
-
-// **************************************************************************************
-// Funktion zum Empfangen der von der ECoS / CabControl gesendeten REPLY Pakete
-//
-String receiveReply ()
-{
-  String strAntwort = "";
-  String strLine = "";
-
-  while (strLine.indexOf ("<END ") < 0)
-  {
-    strLine = ecosClient.readStringUntil('\n');  
-    if ((strLine.indexOf ("<REPLY ") < 0) &&
-        (strLine.indexOf ("<END ") < 0))
-    {
-      // Erste und letzte Zeile der Event Meldung verwerfen
-      strAntwort += strLine + "\n";
-    }
-  }
-  return (strAntwort);
-} // **** Ende von  String receiveReply ()  ****************
+} // **** Ende von  String empfangeECoSDatenpaket ()  ****************
 
 
 // **************************************************************************************
@@ -130,7 +108,7 @@ uint8_t anfrageICUSystemStatus()
 
   sendeBefehl ("get(1,status)");                // Systemstatus zur Gleisspannung abfragen: GO / STOP
   delay (250);
-  strReply = receiveReply ();                   // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+  strReply = empfangeECoSDatenpaket ();         // Liest die komplette Antwort auf den zuvor gesendeten Befehl
   strReply = strReply.substring(strReply.indexOf("[") + 1, strReply.indexOf("]"));
   if (strReply == "GO")
   {
@@ -156,7 +134,7 @@ uint16_t ermittleECoSDetektorAnzahl ()
 
   sendeBefehl ("get(26,size)");                 // Anzahl der aktiven RM Decoder anfordern
   delay (250);
-  strReply = receiveReply ();                   // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+  strReply = empfangeECoSDatenpaket ();         // Liest die komplette Antwort auf den zuvor gesendeten Befehl
   
   strReply = strReply.substring(strReply.indexOf("[") + 1, strReply.indexOf("]"));
   detCnt = strReply.toInt ();
@@ -183,10 +161,15 @@ void queryECosDetectorList ()
 
   sendeBefehl ("queryObjects(26)");              // Anzahl der aktiven RM Decoder anfordern
   delay (250);
-  strReply = receiveReply ();                    // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+  strReply = empfangeECoSDatenpaket ();          // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+  strReply = strReply.substring (strReply.indexOf("\r") + 1); // Erste Zeile ignorieren
+
   while (strReply.indexOf("\r") > 0)
   {
-    arECoSDetektorID[idx++] = strReply.substring (0, strReply.indexOf("\r")).toInt ();
+    if (!strReply.startsWith ("<END "))
+    {
+      arECoSDetektorID[idx++] = strReply.substring (0, strReply.indexOf("\r")).toInt ();
+    }
     strReply = strReply.substring (strReply.indexOf("\r") + 1);
   }
 }  // **** Ende von  void queryECoSDetectorList ()  ****************
@@ -214,7 +197,8 @@ structECoSDetektorDaten ermittleECoSDetektorRailComDaten (uint16_t nID)
 
   sendeBefehl ("get (" + String (nID) + ",railcom)");     // RailCom Daten für Detektor mit Objekt-ID nID anfordern
   delay (250);
-  strReply = receiveReply ();                             // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+  strReply = empfangeECoSDatenpaket ();                   // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+  strReply = strReply.substring (strReply.indexOf("\r") + 1); // Erste Zeile ignorieren
 
   if (strReply.indexOf ("railcom") > 0)
   {
@@ -309,7 +293,7 @@ uint16_t ermittleECoSLokManagerLokAnzahl ()
 
   sendeBefehl ("get(10,size)");                         // Anzahl registrierter Lok Objekte im Lok Manager der ECoS / CabControl anfordern
   delay(250);
-  strReply = receiveReply ();                           // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+  strReply = empfangeECoSDatenpaket ();                 // Liest die komplette Antwort auf den zuvor gesendeten Befehl
 
   strReply = strReply.substring(strReply.indexOf("[") + 1, strReply.indexOf("]"));
   return (strReply.toInt ());
@@ -336,7 +320,8 @@ void ermittleECoSLokManagerLokListe ()
 
   sendeBefehl ("queryObjects(10)");                        // Liste der IDs registrierter Lok Objekte im Lok Manager der ECoS / CabControl anfordern
   delay (250);
-  strReply = receiveReply ();                              // Liest die komplette mehrzeilige Antwort auf den zuvor gesendeten Befehl
+  strReply = empfangeECoSDatenpaket ();                    // Liest die komplette mehrzeilige Antwort auf den zuvor gesendeten Befehl
+  strReply = strReply.substring (strReply.indexOf("\r") + 1); // Erste Zeile ignorieren
 
   while (strReply.indexOf("\r") > 0)
   {
@@ -367,7 +352,9 @@ structLokDaten ermittleECoSLokManagerLokDaten (uint16_t lokID)
 
   sendeBefehl ("get(" + String (lokID) + ",name,addr,dir,active,realspeed,multi,funcset)");  // Lokdaten aus Lok Manager lesen
   delay (250);
-  strReply = receiveReply ();                             // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+  strReply = empfangeECoSDatenpaket ();                       // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+  strReply = strReply.substring (strReply.indexOf("\r") + 1); // Erste Zeile ignorieren
+
   if (strReply.indexOf("\r") > 0)
   {
     lokDaten.lokID = lokID;
@@ -440,29 +427,56 @@ void ermittleECoSLokManagerKonfiguration ()
 //
 void starteICUBenachrichtigungen ()
 {
-  String strReply = "";
+  String strAntwort = "";
 
   sendeBefehl ("request(1,view,attribute[status])");                           // View beim ECoS / CabControl Basisobjekt zur Event-Benachrichtigung anmelden
   delay(250); 
-  strReply = receiveReply ();                                                  // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+  strAntwort = empfangeECoSDatenpaket ();                                      // Liest die komplette Antwort auf den zuvor gesendeten Befehl
 
   sendeBefehl ("request(10,view)");                                            // View beim ECoS / CabControl Lok Manager zur Event-Benachrichtigung anmelden
   delay(250); 
-  strReply = receiveReply ();                                                  // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+  strAntwort = empfangeECoSDatenpaket ();                                      // Liest die komplette Antwort auf den zuvor gesendeten Befehl
 
   for (idx = 0; idx < anzECoSDetektoren; idx++)
   {
     sendeBefehl ("request (" + String (arECoSDetektorID[idx]) + ",view,attribute[railcom])");     // bei allen RailCom fähigen Detektoren
     delay(250);
-    strReply = receiveReply ();                                                // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+    strAntwort = empfangeECoSDatenpaket ();                                    // Liest die komplette Antwort auf den zuvor gesendeten Befehl
   }
 
   for (idx = 0; idx < anzLoks; idx++)
   {
     sendeBefehl ("request (" + String (arLokDaten[idx].lokID) + ",view,attribute[name],attribute[addr],attribute[dir],attribute[multi],attribute[realspeed],attribute[funcset])");     // bei allen RailCom fähigen Loks
     delay(250);
-    strReply = receiveReply ();                                                // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+    strAntwort = empfangeECoSDatenpaket ();                                    // Liest die komplette Antwort auf den zuvor gesendeten Befehl
   }
 }  // Ende von void starteICUBenachrichtigungen ()  ****************
 
+void beendeICUBenachrichtigungen ()
+{
+  String strAntwort = "";
+
+  for (idx = 0; idx < anzLoks; idx++)
+  {
+    sendeBefehl ("release(" + String (arLokDaten[idx].lokID) + ",view)");      // bei allen RailCom fähigen Loks
+    delay(250);
+    strAntwort = empfangeECoSDatenpaket ();                                    // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+  }
+
+  for (idx = 0; idx < anzECoSDetektoren; idx++)
+  {
+    sendeBefehl ("release(" + String (arECoSDetektorID[idx]) + ",view)");      // bei allen RailCom fähigen Detektoren
+    delay(250);
+    strAntwort = empfangeECoSDatenpaket ();                                    // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+  }
+
+  sendeBefehl ("release(10,view)");                                            // View beim ECoS / CabControl Lok Manager zur Event-Benachrichtigung anmelden
+  delay(250); 
+  strAntwort = empfangeECoSDatenpaket ();                                      // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+
+  sendeBefehl ("release(1,view)");                                             // View beim ECoS / CabControl Lok Manager zur Event-Benachrichtigung anmelden
+  delay(250); 
+  strAntwort = empfangeECoSDatenpaket ();                                      // Liest die komplette Antwort auf den zuvor gesendeten Befehl
+
+}  // Ende von void beendeICUBenachrichtigungen ()  ****************
 #endif

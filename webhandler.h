@@ -2,7 +2,7 @@
 // Projekt            ECoS / CabControl RailCom Monitor
 // Datei              webhandler.h
 // Erste Bearbeitung  06.11.2026
-// Letzte Veränderung 07.12.2026
+// Letzte Veränderung 15.12.2026
 // Programmierer      rh
 // Status             fertig && operational 
 //
@@ -26,48 +26,51 @@
 // **************************************************************************************
 // Behandlungsroutine für Start- und Folgeseiten
 //
-void handleHome(WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) {
-  String response = HOME_PAGE;
+void handleHome(WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData)
+{
+  String strSeite = HOME_PAGE;
   
-  response.replace("%STYLES_CSS%", STYLES_CSS);
+  strSeite.replace("%STYLES_CSS%", STYLES_CSS);
 
-  server.sendResponse(client, response.c_str());
+  server.sendResponse(client, strSeite.c_str());
 }  // **** Ende von  void handleHome (...)  ****************
 
 
 // **************************************************************************************
 // Behandlungsroutine für die obligatorische "Info über ..." Seite
 //
-void handleInfo(WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) {
-  String response = INFO_PAGE;
+void handleInfo(WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData)
+{
+  String strSeite = INFO_PAGE;
   
-  response.replace ("%STYLES_CSS%", STYLES_CSS);
-  response.replace ("%VERSION%", versionCode);
-  response.replace ("%BUILDDATE%", compileDatum);
+  strSeite.replace ("%STYLES_CSS%", STYLES_CSS);
+  strSeite.replace ("%VERSION%", versionCode);
+  strSeite.replace ("%BUILDDATE%", compileDatum);
   
-  server.sendResponse(client, response.c_str());
+  server.sendResponse(client, strSeite.c_str());
 }  // **** Ende von  void handleInfo (...)  ****************
 
 
 // **************************************************************************************
 // Behandlungsroutine für die Seite zur Parameteranpassung
 //
-void handleConfig(WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) {
-  String response = CONFIG_PAGE;
+void handleConfig(WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) 
+{
+  String strSeite = CONFIG_PAGE;
   String strOption;
 
   IPAddress localIP = WiFi.localIP();
   int rssi = WiFi.RSSI();
 
-  response.replace("%STYLES_CSS%", STYLES_CSS);
-  response.replace("%ICUIPADRESSE%", strECoSIP);
-  response.replace("%IPADRESSE%", localIP.toString());
-  response.replace("%MACADRESSE%", WiFi.macAddress());
-  response.replace("%WLANSSID%", WiFi.SSID());
-  response.replace("%WLANRSSI%", String  (WiFi.RSSI()));
-  response.replace("%HOSTNAME%", strHostName);
+  strSeite.replace("%STYLES_CSS%", STYLES_CSS);
+  strSeite.replace("%ICUIPADRESSE%", strECoSIP);
+  strSeite.replace("%IPADRESSE%", localIP.toString());
+  strSeite.replace("%MACADRESSE%", WiFi.macAddress());
+  strSeite.replace("%WLANSSID%", WiFi.SSID());
+  strSeite.replace("%WLANRSSI%", String  (WiFi.RSSI()));
+  strSeite.replace("%HOSTNAME%", strHostName);
   
-  response.replace("%DISPLAYKONTRAST%", String(numKontrast));
+  strSeite.replace("%DISPLAYKONTRAST%", String(numKontrast));
 
   //
   // Listenauswahl für den Betriebsmodus vorbesetzen
@@ -80,7 +83,7 @@ void handleConfig(WiFiClient& client, const String& method, const String& reques
   {
     strOption = "";
   }
-  response.replace("%MODUSGLOBAL%", strOption);
+  strSeite.replace("%MODUSGLOBAL%", strOption);
 
  if (numBetriebsModus == MODUSDETEKTOR)
   {   
@@ -90,7 +93,7 @@ void handleConfig(WiFiClient& client, const String& method, const String& reques
   {
     strOption = "";
   }
-  response.replace("%MODUSDETECTOR%", strOption);
+  strSeite.replace("%MODUSDETECTOR%", strOption);
  
   if (numBetriebsModus == MODUSLOKAL)
   {
@@ -100,23 +103,44 @@ void handleConfig(WiFiClient& client, const String& method, const String& reques
   {
     strOption = "";
   }
-  response.replace("%MODUSLOKAL%", strOption);
+  strSeite.replace("%MODUSLOKAL%", strOption);
 
-  response.replace("%DETEKTORID%", String (numDetektorID));
-  response.replace("%DETEKTORPORT%", String (numDetektorPort));
-  response.replace("%REFRESHZYKLUS%", String (numRefreshZyklus));
-  response.replace("%OLEDZYKLUS%", String (numOledZyklus));
-  response.replace("%ICUDATEN%", String (numICUPaketeAnzeigen));
+  if (numPovModus == POVMODUSFS)
+  {
+    strOption = "selected";
+  }
+  else
+  {
+    strOption = "";
+  }
+  strSeite.replace("%POVMODUSFS%", strOption);
 
-  server.sendResponse(client, response.c_str());
+  if (numPovModus == POVMODUSVIEW)
+  {
+    strOption = "selected";
+  }
+  else
+  {
+    strOption = "";
+  }
+  strSeite.replace("%POVMODUSVIEW%", strOption);
+
+  strSeite.replace("%DETEKTORID%", String (numDetektorID));
+  strSeite.replace("%DETEKTORPORT%", String (numDetektorPort));
+  strSeite.replace("%REFRESHZYKLUS%", String (numRefreshZyklus));
+  strSeite.replace("%OLEDZYKLUS%", String (numOledZyklus));
+  strSeite.replace("%ICUDATEN%", String (numICUPaketeAnzeigen));
+
+  server.sendResponse(client, strSeite.c_str());
 }  // **** Ende von  void handleConfig (...)  ****************
 
 
 // **************************************************************************************
 // Behandlungsroutine für die Anzeige von RailCom Daten im Webinterface.
 //
-void handleDisplay(WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) {
-  String response = DISPLAY_PAGE;
+void handleDisplay(WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) 
+{
+  String strSeite = DISPLAY_PAGE;
   String strOption;
   String strHelp;
   uint8_t idx = 0;
@@ -124,8 +148,8 @@ void handleDisplay(WiFiClient& client, const String& method, const String& reque
   char buffer [64];
   structLokDaten lokDaten = {0,"",0,0,0,0,0};
 
-  response.replace("%STYLES_CSS%", STYLES_CSS);
-  response.replace("%REFRESHCYCLE%", String ((float) numRefreshZyklus / 1000.0));
+  strSeite.replace("%STYLES_CSS%", STYLES_CSS);
+  strSeite.replace("%REFRESHCYCLE%", String ((float) numRefreshZyklus / 1000.0));
 
   switch (numBetriebsModus) 
   {
@@ -145,7 +169,7 @@ void handleDisplay(WiFiClient& client, const String& method, const String& reque
       break;
     }
   }
-  response.replace("%RAILCOMMODUS%", strOption);
+  strSeite.replace("%RAILCOMMODUS%", strOption);
   
   strOption =       "Det Pt   Adr MT FR AR  Tfz   V Name<br>";
   switch (numBetriebsModus)
@@ -211,16 +235,17 @@ void handleDisplay(WiFiClient& client, const String& method, const String& reque
     }
   }
   strOption.replace (" ", "&nbsp;");
-  response.replace("%RAILCOMDATA%", strOption);
-  server.sendResponse(client, response.c_str());
+  strSeite.replace("%RAILCOMDATA%", strOption);
+  server.sendResponse(client, strSeite.c_str());
 }  // **** Ende von  void handleDisplay (...)  ****************
 
 
 // **************************************************************************************
 // Behandlungsroutine zur grafischen Anzeige von RailComDaten im Web Interface
 //
-void handleGrafik (WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) {
-  String response = GRAFIK_PAGE;
+void handleGrafik (WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) 
+{
+  String strSeite = GRAFIK_PAGE;
   uint8_t idx = 0;
   structLokDaten lokDaten = {0,"",0,0,0,0,0,""};
   String strTok = "";
@@ -246,22 +271,29 @@ void handleGrafik (WiFiClient& client, const String& method, const String& reque
     lokDaten = holeLokDaten (arRailComDaten[idx].dccAddr);
   }    
 
-  response.replace("%STYLES_CSS%", STYLES_CSS);
-  response.replace("%REFRESHCYCLE%", String ((float) numRefreshZyklus / 1000.0));
-  response.replace("%DETID%", String(numDetektorID));
-  response.replace("%PORTID%", String(numDetektorPort));
+  strSeite.replace("%STYLES_CSS%", STYLES_CSS);
+  strSeite.replace("%REFRESHCYCLE%", String ((float) numRefreshZyklus / 1000.0));
+  strSeite.replace("%DETID%", String(numDetektorID));
+  strSeite.replace("%PORTID%", String(numDetektorPort));
   
   if ((arRailComDaten[idx].dccAddr > 0) && (numICUAktiv != STATUSSTOP))
   {
-    response.replace("%LOKNAME%", lokDaten.lokName);
+    strSeite.replace("%LOKNAME%", lokDaten.lokName);
 
-    response.replace("%LOKICON%", lokDaten.lokRichtung ? iconLokRueck : iconLokVor);
-    response.replace("%GESCHWINDIGKEIT%", String (lokDaten.lokGeschwindigkeit));
+  	if (numPovModus == 1)
+	  {
+      strSeite.replace("%LOKICON%", lokDaten.lokRichtung ? iconLokRueck : iconLokVor);
+    } else 	if (numPovModus == 2)
+   	{
+      strSeite.replace("%LOKICON%", lokDaten.lokRichtung ? iconLokRueckRev : iconLokVorRev);
+    }
+    strSeite.replace("%GESCHWINDIGKEIT%", String (lokDaten.lokGeschwindigkeit));
 
-    response.replace("%LOKID%", String (lokDaten.lokID));
-    response.replace("%DCCADDR%", String (lokDaten.dccAddr));
-    response.replace("%VERBUND%", (lokDaten.lokVerbund == 0) ? "keine " : "");
-    response.replace("%PHASE%", (arRailComDaten[idx].detPhase == 0) ? "in Phase" : "gegen Phase");
+    strSeite.replace("%LOKID%", String (lokDaten.lokID));
+    strSeite.replace("%DCCADDR%", String (lokDaten.dccAddr));
+    strSeite.replace("%VERBUND%", (lokDaten.lokVerbund == 0) ? "keine " : "");
+    strSeite.replace("%PHASE%", (arRailComDaten[idx].detPhase == 0) ? "in Phase" : "gegen Phase");
+    strSeite.replace("%POVMODUS%", (numPovModus == 1) ? "fahrzeugbezogener PoV" : "betrachterbezogener PoV");
     //
     // Stati der Funktionstasten, soweit übermittelt, aktualisieren.
     // Es werden max. 32 Funktionstasten unterstützt
@@ -271,21 +303,22 @@ void handleGrafik (WiFiClient& client, const String& method, const String& reque
       strTok = "%F" + String (idx) + "CHK%";
       if (lokDaten.funcSet.length() > idx)
       {
-        response.replace (strTok, (lokDaten.funcSet[idx] != '0') ? "checked" : "");
+        strSeite.replace (strTok, (lokDaten.funcSet[idx] != '0') ? "checked" : "");
       }
     }
   }
   else
   {
-    response.replace("%LOKNAME%", (numICUAktiv == STATUSSTOP) ? "Gleisspannung STOP" : "kein RailCom");
+    strSeite.replace("%LOKNAME%", (numICUAktiv == STATUSSTOP) ? "Gleisspannung STOP" : "kein RailCom");
 
-    response.replace("%LOKICON%", iconLokIdle);
-    response.replace("%GESCHWINDIGKEIT%", "---");
-
-    response.replace("%LOKID%", "----");
-    response.replace("%DCCADDR%", "-----");
-    response.replace("%VERBUND%", "keine " );
-    response.replace("%PHASE%", "./.");
+    strSeite.replace("%LOKICON%", iconLokIdle);
+    strSeite.replace("%GESCHWINDIGKEIT%", "---");
+  
+    strSeite.replace("%LOKID%", "----");
+    strSeite.replace("%DCCADDR%", "-----");
+    strSeite.replace("%VERBUND%", "keine " );
+    strSeite.replace("%PHASE%", "./.");
+    strSeite.replace("%POVMODUS%", (numPovModus == 1) ? "fahrzeugbezogener PoV" : "betrachterbezogener PoV");
     //
     // Stati der Funktionstasten, soweit übermittelt, aktualisieren.
     // Es werden max. 32 Funktionstasten unterstützt
@@ -293,21 +326,23 @@ void handleGrafik (WiFiClient& client, const String& method, const String& reque
     for (idx = 0; idx < 32; idx++)
     {
       strTok = "%F" + String (idx) + "CHK%";
-      response.replace (strTok, "checked disabled");
+      strSeite.replace (strTok, "checked disabled");
     }
   }
-  server.sendResponse(client, response.c_str());
+  server.sendResponse(client, strSeite.c_str());
 }  // **** Ende von  void handleGrafik (...)  ****************
 
 
 // **************************************************************************************
 // Behandlungsroutine für den HTML-Fehler "404 - Page not found"
 //
-void handleError(WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) {
-  String response = NOT_FOUND_PAGE_DEFAULT;
+void handleError(WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData)
+{
+  String strSeite = NOT_FOUND_PAGE_DEFAULT;
 
-  response.replace("%STYLES_CSS%", STYLES_CSS);
-  server.sendResponse(client, response.c_str());
+  strSeite.replace("%STYLES_CSS%", STYLES_CSS);
+
+  server.sendResponse(client, strSeite.c_str());
 }  // **** Ende von  void handleError (...)  ****************
 
 
@@ -316,7 +351,7 @@ void handleError(WiFiClient& client, const String& method, const String& request
 // änderungen.
 //
 void handleChange (WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) {
-  String response = CHANGE_PAGE;
+  String strSeite = CHANGE_PAGE;
   String strData = jsonData;
   String strArgument;
   
@@ -334,6 +369,10 @@ void handleChange (WiFiClient& client, const String& method, const String& reque
   strData = strData.substring(strData.indexOf("&") + 1);
   strArgument = strData.substring(strData.indexOf("=") + 1, strData.indexOf("&"));
   numBetriebsModus = strArgument.toInt();
+ 
+  strData = strData.substring(strData.indexOf("&") + 1);
+  strArgument = strData.substring(strData.indexOf("=") + 1, strData.indexOf("&"));
+  numPovModus = strArgument.toInt();
   
   strData = strData.substring(strData.indexOf("&") + 1);
   strArgument = strData.substring(strData.indexOf("=") + 1, strData.indexOf("&"));
@@ -355,8 +394,8 @@ void handleChange (WiFiClient& client, const String& method, const String& reque
   strArgument = strData.substring(strData.indexOf("=") + 1, strData.indexOf("&"));
   numICUPaketeAnzeigen = strArgument.toInt();
   
-  response.replace("%STYLES_CSS%", STYLES_CSS);
-  server.sendResponse(client, response.c_str());
+  strSeite.replace("%STYLES_CSS%", STYLES_CSS);
+  server.sendResponse(client, strSeite.c_str());
 
   writeNVRAMPrefs ();
 }  // **** Ende von  void handleChange (...)  ****************
@@ -365,13 +404,30 @@ void handleChange (WiFiClient& client, const String& method, const String& reque
 // **************************************************************************************
 // Behandlungsroutine zur Anzeige des System-Neustarts im Web-Interface
 //
-void handleNeustart(WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) {
-  String response = RESET_PAGE;
+void handleNeustart(WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) 
+{
+  String strSeite = RESET_PAGE;
 
-  response.replace("%STYLES_CSS%", STYLES_CSS);
-  server.sendResponse(client, response.c_str());
+  strSeite.replace("%STYLES_CSS%", STYLES_CSS);
+  server.sendResponse(client, strSeite.c_str());
   delay (2000);
+  
   ESP.restart();
 }  // **** Ende von  void handleNeustart (...)  ****************
+
+
+// **************************************************************************************
+// Behandlungsroutine zur Durchführung des Ausschaltevorganges im Web-Interface
+//
+void handleAusschalten(WiFiClient& client, const String& method, const String& request, const QueryParams& params, const String& jsonData) 
+{
+  String strSeite = POWEROFF_PAGE;
+
+  strSeite.replace("%STYLES_CSS%", STYLES_CSS);
+  server.sendResponse(client, strSeite.c_str());
+  delay (2000);
+  beendeICUBenachrichtigungen();
+  esp_deep_sleep_start();
+}  // **** Ende von  void handleSchlafModus (...)  ****************
 
 #endif

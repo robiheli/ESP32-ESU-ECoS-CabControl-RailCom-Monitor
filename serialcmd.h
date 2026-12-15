@@ -2,7 +2,7 @@
 // Projekt            ECoS / CabControl RailCom Monitor
 // Datei              serialcmd.h
 // Erste Bearbeitung  09.11.2026
-// Letzte Veränderung 06.12.2026
+// Letzte Veränderung 15.12.2026
 // Programmierer      rh
 // Status             fertig && operational 
 //
@@ -22,6 +22,10 @@
 // ************************************************************************************************
 #ifndef SERIALCMD_H
 #define SERIALCMD_H
+
+// Vorwärtsdeklarationen
+void beendeICUBenachrichtigungen (void);
+
 
 // **************************************************************************************
 // Funktion zum zwangsweisen Erfassen von WLAN Verbindungsdaten über die serielle Schnittstelle (USB).
@@ -47,6 +51,7 @@ void erzwingeWLANZugangsdaten ()
     while (Serial.available())
     {
       Serial.read ();
+      delay (1);
     }
     
     strSSID     = "";
@@ -78,6 +83,7 @@ void erzwingeWLANZugangsdaten ()
       Serial.print ((char) ch);
       strSSID += char (ch);
     }
+    delay(1);
   }
   //
   // seriellen Eingangspuffer leeren und Eingabe des Passwortes
@@ -112,6 +118,7 @@ void erzwingeWLANZugangsdaten ()
       Serial.print ((char) ch);
       strPasswort += (char) ch;
     }
+    delay(1);
   }
   if (befehlAusfuehren == 3)
   {
@@ -163,6 +170,7 @@ void erfasseICUIP()
       Serial.print ((char) ch);
       strECoSIP += char (ch);
     }
+    delay(1);
   }
   befehlAusfuehren = 0;
 } // **** Ende von void erfasseICUIP () ****************
@@ -208,45 +216,51 @@ void behandleSerielleBefehle ()
       Serial.println ();
       Serial.println (" Befehlsübersicht");
       Serial.println ("------------------");
-      Serial.println ("    SSID <WLAN Name>");
-      Serial.println ("        WLAN Name");
-      Serial.println ("    PASSWORT <Passwort>");
-      Serial.println ("        WLAN Passwort");
-      Serial.println ("    HOSTNAME <Name>");
-      Serial.println ("        Netzwerkname des ESP32");
-      Serial.println ("    BETRIEBSMODUS <Wert>");
-      Serial.println ("        Anzeigemodus (1..3) des OLED Displays.");
-      Serial.println ("    DETID <Wert>");
-      Serial.println ("        Objekt-ID (>=200) des zu überwachenden ESU RailCom Detektor Moduls.");
-      Serial.println ("    PORTID <Wert>");
-      Serial.println ("        zu überwachender Port (0..3) des ESU RailCom Detektor Moduls.");
-      Serial.println ("    CLS");
-      Serial.println ("        löscht den Inhalt des Terminalfensters, sofern unterstützt.");
-      Serial.println ("    ICUDATENANZEIGE <Wert>");
-      Serial.println ("        Ausgabesteuerung (0..1) zur Ausgabe der von ECoS / CabControl empfangenen");
-      Serial.println ("        Datenpakete im seriellen Terminal");
-      Serial.println ("    ICUIPADRESSE <IP Adresse>");
-      Serial.println ("        ändert die IP Adresse der ECoS / CabControl.");
-      Serial.println ("    INFO");
-      Serial.println ("        zeigt Informationen zum ESU ECoS / CabControl RailCom Monitor an.");
-      Serial.println ("    KONTRAST <Wert>");
-      Serial.println ("        stellt die Helligkeit (1..255) des OLED Displays ein.");
-      Serial.println ("    MENU");
-      Serial.println ("        zeigt diese Befehlsübersicht an.");
-      Serial.println ("    NEUSTART");
-      Serial.println ("        Mit 2 Sekunden Verzögerung wird ein Neustart des Systems durchgeführt.");
-      Serial.println ("    OLEDZYKLUS <Wert>");
-      Serial.println ("        ändert den Wert der Anzeigeperiode des OLEDs in den globalen und detektor-");
-      Serial.println ("        bezogenen Betriebsmodi in Millisekunden.");
-      Serial.println ("    PARAMETER");
-      Serial.println ("        Anzeige aller änderbaren Parameter in Listenform.");
-      Serial.println ("    REFRESHZYKLUS <Wert>");
-      Serial.println ("        ändert das Aktualisierungsintervall für die Web Datenanzeige in Millisekunden.");
-      Serial.println ("    SPEICHERN");
-      Serial.println ("        Speicherung der änderbaren Parameter im nichtflüchtigen NVRAM.");
-      Serial.println ("        ACHTUNG: WLAN Zugangsdaten werden unverschlüsselt im NVRAM abgelegt!");
-      Serial.println ("    VORGABEWERTE");
-      Serial.println ("        Alle änderbaren Parameter werden auf Vorgabewerte zurückgesetzt.");
+      Serial.println ("SSID <WLAN Name");
+      Serial.println ("    WLAN Name.");
+      Serial.println ("PASSWORT <Passwort>");
+      Serial.println ("    WLAN Passwort.");
+      Serial.println ("HOSTNAME <Name>");
+      Serial.println ("    Netzwerkname des ESP32");
+      Serial.println ("BETRIEBSMODUS <Wert>");
+      Serial.println ("    Anzeigemodus (1..3) des OLED Displays.");
+      Serial.println ("DETID <Wert>");
+      Serial.println ("    Objekt-ID (>=200) des zu überwachenden ESU RailCom Detektor Moduls.");
+      Serial.println ("PORTID <Wert>");
+      Serial.println ("    zu überwachender Port (0..3) des ESU RailCom Detektor Moduls.");
+      Serial.println ("CLS");
+      Serial.println ("    löscht den Inhalt des Terminalfensters, sofern unterstützt.");
+      Serial.println ("ESPSTATUS");
+      Serial.println ("    listet aktuelle Betriebsdaten des ESP32 auf.");
+      Serial.println ("ICUDATENANZEIGE <Wert>");
+      Serial.println ("    Ausgabesteuerung (0..1) zur Ausgabe der von ECoS / CabControl empfangenen");
+      Serial.println ("    Datenpakete im seriellen Terminalfenster.");
+      Serial.println ("ICUIPADRESSE <IP Adresse>");
+      Serial.println ("    ändert die IP Adresse der ECoS / CabControl.");
+      Serial.println ("INFO");
+      Serial.println ("    zeigt Informationen zum ESU ECoS / CabControl RailCom Monitor an.");
+      Serial.println ("KONTRAST <Wert>");
+      Serial.println ("    stellt die Helligkeit (1..255) des OLED Displays ein.");
+      Serial.println ("MENU");
+      Serial.println ("    zeigt diese Befehlsübersicht an.");
+      Serial.println ("NEUSTART");
+      Serial.println ("    Mit 2 Sekunden Verzögerung wird ein Neustart des Systems durchgeführt.");
+      Serial.println ("OLEDZYKLUS <Wert>");
+      Serial.println ("    ändert den Wert der Anzeigeperiode des OLEDs in den globalen und detektor-");
+      Serial.println ("    bezogenen Betriebsmodi in Millisekunden.");
+      Serial.println ("PARAMETER");
+      Serial.println ("    Anzeige aller änderbaren Parameter in Listenform.");
+      Serial.println ("POVMODUS <Wert>");
+      Serial.println ("    Führerstand- oder benutzerorientierte Anpassung der Fahrtrichtungsanzeige.");
+      Serial.println ("POWEROFF");
+      Serial.println ("    schaltet den ESP32 ab.");
+      Serial.println ("REFRESHZYKLUS <Wert>");
+      Serial.println ("    ändert das Aktualisierungsintervall für die Web Datenanzeige in Millisekunden.");
+      Serial.println ("SPEICHERN");
+      Serial.println ("    Speicherung der änderbaren Parameter im nichtflüchtigen NVRAM.");
+      Serial.println ("    ACHTUNG: WLAN Zugangsdaten werden unverschlüsselt im NVRAM abgelegt!");
+      Serial.println ("VORGABEWERTE");
+      Serial.println ("Alle änderbaren Parameter werden auf Vorgabewerte zurückgesetzt.");
       Serial.println ();
     }
     else if (strBefehl == "SSID")
@@ -288,6 +302,22 @@ void behandleSerielleBefehle ()
     else if (strBefehl == "CLS")
     {
       Serial.print ("\033c");
+    }
+    else if (strBefehl == "ESPSTATUS")
+    {
+      char chBuffer[512] = "";
+
+      ZeitSpanne dauer = ZeitSpanne(millis());
+
+      Serial.println ();
+      Serial.println ("CPU " + String (ESP.getChipModel()) + " mit " + String (ESP.getChipCores()) + " Prozessorkernen.");
+      sprintf (chBuffer, "Betriebsdauer %d Tage, %02d:%02d:%02d.%03d Stunden.", dauer.tage(), dauer.stunden(), dauer.minuten(), dauer.sekunden(),dauer.milliSekunden());
+      Serial.println (chBuffer);
+      Serial.println ("CPU Temperatur " + String (tempSensor.getTemp(), 2) + " °C.");
+      vTaskGetRunTimeStats (chBuffer);
+      Serial.println ("CPU Auslastung\nTask\t\tZeit\t\tProzent");
+      Serial.print   (chBuffer);
+      Serial.println ("Freier Heap\t\t" + String(ESP.getFreeHeap()) + " Bytes");
     }
     else if (strBefehl == "ICUIPADRESSE")
     {
@@ -381,7 +411,7 @@ void behandleSerielleBefehle ()
       uint8_t numID = 0;
       numID = strBefehlsZeile.substring (strBefehlsZeile.indexOf (" ") + 1).toInt();
       Serial.println ();
-      if (numID < 4)
+      if ((numID <= 4) || (numID == 8) || (numID == 12))
       {
         numDetektorPort = numID;
         Serial.println ("PORTID erfolgreich geändert.");
@@ -394,18 +424,21 @@ void behandleSerielleBefehle ()
     else if (strBefehl == "INFO")
     {
       Serial.println ("\n");
-      Serial.println (" Informationen zum ESP32 ESU ECoS / CabControl RailCom Monitor");
-      Serial.println ("---------------------------------------------------------------");
+      Serial.println (" Informationen zum ESU ECoS / CabControl RailCom Monitor");
+      Serial.println ("---------------------------------------------------------");
       Serial.println ("   Version " + versionCode + " vom " + compileDatum);
       Serial.println ("\n   Der Monitor kann wahlweise die Belegungsdaten");
       Serial.println ("   aller durch ECoSDetektoren überwachter Gleisabschnitte");
       Serial.println ("   visualisieren (globales Display) oder aber nur die Belegung");
       Serial.println ("   eines einzelnen Gleisabschnittes (lokales Display).");
-      Serial.println ("\n   Dies ist freie Software. Sie kann für private,");
-      Serial.println ("   nichtkommerzielle Zwecke uneingeschränkt genutzt werden und");
-      Serial.println ("   unterliegt der GNU GPL v3.0. Eine Version dieser Lizenz");
-      Serial.println ("   liegt dem Quellcode dieser Software bei.");
-      Serial.println ("");
+      Serial.println ("\n   Dies ist freie Software. Sie darf weitergegeben und/oder");
+      Serial.println ("   verändert werden gemäß der Vorgaben der GNU General Public");
+      Serial.println ("   License, Version 3 oder neuer, die von der Free Software");
+      Serial.println ("   Foundation herausgegeben wurde.");
+      Serial.println ("   Eine Version dieser Lizenz liegt dem Quellcode dieser");
+      Serial.println ("   Software bei.");
+      Serial.println ("\n   Fehlermeldungen und Anregungen bitte auf Github einstellen.");
+      Serial.println ();
     }
     else if (strBefehl == "NEUSTART")
     {
@@ -425,6 +458,7 @@ void behandleSerielleBefehle ()
       Serial.println ("HOSTNAME         [" + strHostName + "]");
       Serial.println ("HOST IP          [" + localIP.toString() + "]");
       Serial.println ("BETRIEBSMODUS    [" + String (numBetriebsModus) + "]");
+      Serial.println ("POVMODUS         [" + String (numPovModus) + "]");
       Serial.println ("KONTRAST         [" + String (numKontrast) + "]");
       Serial.println ("DETEKTOR ID      [" + String (numDetektorID) + "]");
       Serial.println ("DETEKTOR PORT    [" + String (numDetektorPort) + "]");
@@ -432,6 +466,28 @@ void behandleSerielleBefehle ()
       Serial.println ("OLED ZYKLUS      [" + String (numOledZyklus) + "]");
       Serial.println ("ICU DATENANZEIGE [" + String (numICUPaketeAnzeigen) + "]");
       Serial.println ();
+    }
+    else if (strBefehl == "POWEROFF")
+    {
+      Serial.println();
+      Serial.println("Nach dem Abschalten können keine Befehle mehr ausgeführt werden!");
+      beendeICUBenachrichtigungen ();
+      esp_deep_sleep_start();
+    }
+    else if (strBefehl == "POVMODUS")
+    {
+      uint8_t numID = 0;
+      numID = strBefehlsZeile.substring (strBefehlsZeile.indexOf (" ") + 1).toInt();
+      Serial.println ();
+      if ((numID == 1) || (numID == 2))
+      {
+        numPovModus = numID;
+        Serial.println ("POVMODUS erfolgreich geändert.");
+      }
+      else
+      {
+        Serial.println ("POVMODUS wegen Fehleingabe nicht geändert.");
+      }
     }
     else if (strBefehl == "REFRESHZYKLUS")
     {
@@ -470,7 +526,10 @@ void behandleSerielleBefehle ()
     //
     // Neues Prompt ausgeben
     //
-    Serial.print ("...> ");
+    if (strBefehl != "TIEFSCHLAFMODUS")
+    {
+      Serial.print ("...> ");
+    }
     strBefehlsZeile  = "";
     befehlAusfuehren = 0;
   }

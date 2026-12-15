@@ -64,6 +64,13 @@ const char CONFIG_PAGE[] PROGMEM = R"rawliteral(
                <option value=3 %MODUSLOKAL%>ein Gleisabschnitt</option>
              </select>
            </div>
+           <div class="box">PoV Modus</div>
+           <div class="numbox">
+             <select name="Povmodus" id="Povmodus"> 
+               <option value=1 %POVMODUSFS%>aus Sicht FS1</option>
+               <option value=2 %POVMODUSVIEW%>aus Betrachtersicht</option>
+             </select>
+           </div>
            <div class="box">Detektor ID</div>
            <div class="numbox"><input id="DetID" name="DetID" value="%DETEKTORID%"></div>
            <div class="box">Detektor Port</div>

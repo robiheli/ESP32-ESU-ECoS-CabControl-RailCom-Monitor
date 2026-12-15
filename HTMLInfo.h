@@ -2,7 +2,7 @@
 // Projekt            ECoS / CabControl RailCom Monitor
 // Datei              HTMLInfo.h
 // Erste Bearbeitung  06.11.2026
-// Letzte Veränderung 07.12.2026
+// Letzte Veränderung 15.12.2026
 // Programmierer      rh
 // Status             fertig && operational 
 //
@@ -38,10 +38,12 @@ const char INFO_PAGE[] PROGMEM = R"rawliteral(
   <h1>Info &uuml;ber<br>ECoS / CabControl<br>RailCom Monitor</h1>
   <div class="description">
     <p>ESP32 ECoS / CabControl RailCom Monitor dient der kontinuierlichen Anzeige aktueller RailCom Daten.</p>
-    <p>Der Monitor kann wahlweise die Belegungsdaten aller durch ECoSDetektoren überwachter Gleisabschnitte visualisieren (globales Display) oder aber nur die Belegung eines einzelnen Gleisabschnittes (lokales Display)</p>
+    <p>Der Monitor kann wahlweise die Belegungsdaten aller durch ECoSDetektoren überwachter Gleisabschnitte visualisieren (globales Display), nur die von einem ECoS Detektor überwachten Gleisabschnitte (detektorbezogenes Display) oder aber nur die Belegung eines einzelnen Gleisabschnittes (lokales Display)</p>
     <p></p>
     <b>Version %VERSION% vom %BUILDDATE%</b></p>
     <p>Dies ist freie Software. Sie darf weitergegeben und/oder verändert werden gemäß der Vorgaben der GNU General Public License, Version 3 oder neuer, die von der Free Software Foundation herausgegeben wurde. Eine Version dieser Lizenz liegt dem Quellcode dieser Software bei.</p>
+    <p></p>
+    <p>Fehlermeldungen oder Anregungen bitte auf Github einstellen.</p>
     <div class="scroll-container">
     <p class="scroll-text">
       Folgende Komponenten und Bibliotheken<br>
@@ -54,10 +56,11 @@ const char INFO_PAGE[] PROGMEM = R"rawliteral(
       Networking Library v.3.3.12<br>
       Wire Library v3.3.12<br>
       SPI Library v3.3.12<br>
-      Adafruit GFX Library v2.00.0<br>
+      Adafruit GFX Library v2.0.1<br>
       Adafruit BusIO Library v1.17.4<br>
       Adafruit SSD1306 Library v2.5.18<br>
-      Arduino Preferences Library v3.3.12
+      Arduino Preferences Library v3.3.12<br>
+      ESPCPUTemp Library v0.2.0
     </p>
     </div>
     <p/><p/>

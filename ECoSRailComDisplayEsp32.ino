@@ -2,7 +2,7 @@
 // Projekt            ECoS / CabControl RailCom Monitor
 // Datei              ECoSRailComDisplayEsp32.h
 // erste Bearbeitung  22.10.2026
-// letzte Veränderung 07.12.2026
+// letzte Veränderung 15.12.2026
 // Programmierer      rh 
 // Status             fertig & operational
 //
@@ -53,7 +53,25 @@
 //   + IP Adresse der ECoS/CabControl editierbar gemacht. NVRAM Parameter ergänzt.
 //   + Befehl DETLIST im seriellen Interface ergänzt.
 //   + Befehl KONTRAST im seriellen Interface Wertebereich geändert auf 1..255
-//   + Rechtschreibfehler Korrektur in HTMLInfo Webseite
+//   + Rechtschreibfehler Korrektur in HTMLInfo Webseite.
+//  v1.1.000 vom 12.12.2026
+//   + erfolgreicher Test auf ESP32-S3.
+//   + Auslagerung des Webservers in eine eigene Task, beim ESP32-S3 auf CPU Kern 1,
+//     während der restliche Code auf Kern 0 ausgeführt wird.
+//   + Anpassung der blockierenden Eingaberoutinen an FREERTOS zur Vermeidung von Watchdog-
+//     bedingten Neustarts.
+//   + Befehl POWEROFF im seriellen Interface implementiert.
+//   + Befehl POWEROFF im Web Interface implementiert.
+//   + Power On durch Boot Taster Betätigung für ESP32-S3 implementiert.
+//  v 1.2.000 vom 15.12.2026
+//   + PoV Modus für Fahrtrichtungsanzeige auf OLED und im Web Interface implementiert
+//   + Befehl POVMODUS im seriellen Interface implementiert
+//   + Fehlerkorrektur bei Befehl PORTID im seriellen Interface
+//   + PoV Modus Einstellung im Web Interface implementiert
+//   + Speicherung des PoV Modus im NVRAM implementiert
+//   + Laufzeitbibliothek aktualisiert
+//         Adafruit GFX Library 2.0.0 --> 2.0.1
+//
 // ************************************************************************************************
 
 #include <SPI.h>
@@ -64,6 +82,7 @@
 #include <DIYables_ESP32_WebServer.h>
 #include <nvs_flash.h>
 #include <Preferences.h>
+#include <ESPCPUTemp.h>
 #include "stylescss.h"
 #include "HTMLChange.h"
 #include "HTMLConfig.h"
@@ -72,19 +91,57 @@
 #include "HTMLGrafik.h"
 #include "HTMLHome.h"
 #include "HTMLInfo.h"
+#include "HTMLPowerOff.h"
 #include "HTMLReset.h"
 #include "global.h"
 #include "nvram.h"
 #include "serialcmd.h"
 #include "esucom.h"
+#include "serialcmd.h"
 #include "railcom.h"
 #include "datadisp.h"
 #include "webhandler.h"
 
+// **************************************************************************************
+// Task des Webservers
+//
+void webServerTask(void *params) 
+{
+  server.addRoute("/", handleHome);
+  server.addRoute("/index.html", handleHome);
+  server.addRoute("/chg", handleChange);
+  server.addRoute("/cnf", handleConfig);
+  server.addRoute("/dsp", handleDisplay);
+  server.addRoute("/grf", handleGrafik);
+  server.addRoute("/inf", handleInfo);
+  server.addRoute("/rst", handleNeustart);
+  server.addRoute("/pwroff", handleAusschalten);
+
+  server.setNotFoundHandler(handleError);
+
+  server.begin();
+
+  //
+  // "loop()" Abschnitt der separaten Task
+  //
+  while (true) 
+  {
+    //
+    // hier macht der Webserver seine Arbeit
+    //
+    server.handleClient(); 
+  }
+  delay (1);
+} // **** Ende von  void webServerTask (...)  ****************
 
 void setup () 
 {
   Preferences myPrefs;
+
+  //
+  // CPU Temperatursensor konfigurieren
+  // 
+  tempSensor.begin ();
 
   // 
   // Start der seriellen Kommunikation
@@ -103,6 +160,12 @@ void setup ()
   
   Serial.println ("\n--- ESP32 ESU ECoS / CabControl RailCom Monitor ---");
   
+  //
+  // Startmöglichkeit durch Betätigung des Boot Tasters am ESP32-S3
+  //
+  #ifdef ESP32S3_DEV_MODULE
+  esp_sleep_enable_ext0_wakeup(GPIO_NUM_0, 0);
+  #endif
   //
   // sofern vorhanden, die angepassten und im NVRAM gespeicherten Parameter auslesen
   //
@@ -164,22 +227,6 @@ void setup ()
   Serial.println ("WLAN verbunden!");
   Serial.print ("IP-Adresse des ESP32: ");
   Serial.println (WiFi.localIP());
-  
-  //
-  // Webserver konfigurieren und starten
-  //
-  server.addRoute("/", handleHome);
-  server.addRoute("/index.html", handleHome);
-  server.addRoute("/chg", handleChange);
-  server.addRoute("/cnf", handleConfig);
-  server.addRoute("/dsp", handleDisplay);
-  server.addRoute("/grf", handleGrafik);
-  server.addRoute("/inf", handleInfo);
-  server.addRoute("/rst", handleNeustart);
-
-  server.setNotFoundHandler(handleError);
-
-  server.begin();
 
   // 
   // Verbindung zur ECoS aufbauen
@@ -237,11 +284,17 @@ void setup ()
   starteICUBenachrichtigungen ();
 
   //
+  // Webserver Task konfigurieren, starten und auf Abschluß warten
+  //
+  xTaskCreatePinnedToCore(webServerTask, "httpTask", 16384, NULL, 10, NULL, ARDUINO_RUNNING_CORE);
+  delay (500);
+  
+  //
   // System Prompt anzeigen
   //
   Serial.println ();
   Serial.print ("...> ");
-  
+
   //
   // Zeitmarke abspeichern
   //
@@ -256,11 +309,6 @@ void loop()
   //
   behandleSerielleBefehle();
   
-  //
-  // sofern anstehend, http-Anfragen vom Webserver empfangen und bearbeiten
-  //
-  server.handleClient(); 
-
   // 
   // Prüfen, ob die Verbindung zur ECoS / CabControl noch steht
   //
